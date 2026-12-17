@@ -1,0 +1,10 @@
+#grid{gap:clamp(16px,2vw,32px)}
+.interest{margin:2rem 0 0;display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;font:clamp(38px,5vw,72px)/1.1 Edition,serif}
+.interest+.interest{border-top:1px solid #bcb3a7;padding-top:2rem}
+.interest i{font:normal .45em serif;vertical-align:middle}
+.paths{display:flex;gap:2em;font:15px/1.6 Arial,sans-serif}
+.paths span{color:inherit}
+.paths a{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:800px){.tile+.tile{margin-top:17px}.paths{width:100%}}
+.interest .arrow{width:.35em;height:.35em;vertical-align:middle}
+.paths .arrow{width:10px;height:10px}

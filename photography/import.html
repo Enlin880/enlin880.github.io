@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual Diary · 添加照片</title>
+<style>body{max-width:720px;margin:6vh auto;background:#111;color:#eee;font:16px/1.8 system-ui;padding:0 5%}h1{font:48px Georgia}p{color:#ccc}label{display:block;margin:20px 0}input,button,select{font:inherit;background:#222;color:#eee;padding:7px;border:1px solid #777;max-width:90%}button{background:#eee;color:#111;padding:10px 18px;cursor:pointer}button:disabled{opacity:.45}output{display:block;margin:15px 0;white-space:pre-wrap}pre{overflow:auto;max-height:240px;font-size:12px}</style>
+<h1>Visual Diary.</h1><h2>批量添加照片</h2>
+<p>只读取文件名，不上传照片。请先把照片复制到 photography/photos，再从这个目录选取。每次只选一种类型。为保留原有记录，请使用最新的 photography/photos.js。</p>
+<label>照片 <input type="file" multiple accept="image/jpeg,image/webp,image/png,image/avif" id="files"></label>
+<label>类型 <select id="kind"><option value="film">胶片 Film</option><option value="digital">数码 Digital</option></select></label>
+<label>专题 ID（可选） <input id="group" placeholder="例如 trip-01"></label>
+<label><input type="checkbox" checked id="feature"> 将本批第一张标为精选</label>
+<label><input type="checkbox" id="first"> 首批胶片按聊天顺序分为四个专题（仅用于 02–21 编号的文件）</label>
+<output id="message"></output><button disabled>下载更新后的 photos.js</button><pre></pre>
+<p>下载后替换 photography/photos.js。把照片拖到 GitHub 仓库的 photography/photos 目录，下载的 photos.js 上传到 photography 目录。等网站更新并刷新此页，确认原有张数正确后再添加下一批。专题说明可在 photos.js 的 stories 中填写。</p>
+<script src="photos.js"></script>
+<script>
+const q=id=>document.querySelector(id),button=q('button');
+let rows=[];
+function prepare(){
+ button.disabled=true;
+ if(typeof photos==='undefined'||typeof stories==='undefined'){q('#message').textContent='无法读取 photos.js。请完整解压文件包并检查文件位置。';return}
+ const names=[...q('#files').files].map(f=>f.name).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+ if(names.some(n=>!/^[-a-z0-9_.]+\.(jpe?g|png|webp|avif)$/i.test(n))){q('#message').textContent='请使用英文字母、数字、点、短横线或下划线命名，支持 JPG、PNG、WebP、AVIF。';return}
+ const first=q('#first').checked;
+ const groupIds=['leaves','city','city','city','leaves','leaves','leaves','coast','coast','coast','coast','road','coast','coast','road','road','road','road','city','leaves'];
+ if(first && (names.length!==20 || names.some((n,i)=>n.split('.')[0]!==String(i+2).padStart(2,'0'))||q('#kind').value!=='film')){
+ q('#message').textContent='首张人像单独留作首页封面。从红枫到树影依次命名为 02.jpg 至 21.jpg，选中全部 20 张并选择胶片。';return}
+ const known=new Set(photos.map(p=>p.src.toLowerCase()));
+ rows=[];
+ for(const name of names){
+  const src='photos/'+name;
+  if(known.has(src.toLowerCase()))continue;
+  known.add(src.toLowerCase());
+  if(first){
+   const id=Number(name.split('.')[0]);
+   rows.push({src,category:'film',collection:groupIds[id-2],featured:[3,5,7,9,12,14,15,17,18,19].includes(id),alt:'',camera:'',filmStock:'',iso:''});
+   continue;
+  }
+  rows.push({src,category:q('#kind').value,collection:q('#group').value.trim(),featured:!rows.length&&q('#feature').checked,alt:'',camera:'',filmStock:'',iso:''});
+ }
+ if(first)rows.sort((a,b)=>Number(b.src.startsWith('photos/12.'))-Number(a.src.startsWith('photos/12.')));
+ q('#message').textContent='原有 '+photos.length+' 张，本次新增 '+rows.length+' 张，跳过重名 '+(names.length-rows.length)+' 张。';
+ q('pre').textContent=rows.map(r=>r.src).join('\n');
+ button.disabled=!rows.length;
+}
+document.oninput=prepare;prepare();
+button.onclick=()=>{
+ const text='// 每行一张照片，src 相对 photography/。category 为 film 或 digital。\n// featured 优先用作主图，collection 对应下方专题 id。alt 是无障碍说明。\nconst photos = [\n'+[...photos,...rows].map(p=>'  '+JSON.stringify(p)+',').join('\n')+'\n];\n// 专题示例 {id:"trip-01",title:"标题",location:"地点",date:"日期",description:"说明",cover:"photos/01.jpg"}\nconst stories = '+JSON.stringify(stories,null,2)+';\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/javascript'}));a.download='photos.js';a.click();
+};
+</script></html>
