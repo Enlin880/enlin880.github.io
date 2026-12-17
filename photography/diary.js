@@ -24,6 +24,7 @@ const groups = (demo ? [
   {id:'streets',title:'After hours',location:'Various locations',date:'Undated',description:'A sample study of fading daylight and illuminated streets.'}
 ] : stories).map(s=>({...s,list:items.filter(p=>p.collection===s.id)})).filter(s=>s.list.length);
 
+$('.wordmark').insertAdjacentHTML('beforebegin','<a class="personal" href="'+base+'../index.html">← Personal home · 个人主页</a>');
 $('#menu').innerHTML=['home','film','digital','stories','archive'].map(k=>
   '<a href="'+url(k)+'" '+(page===k?'aria-current="page"':'')+'>'+k+'</a>').join('');
 function menu(open){
